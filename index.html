@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ellerre — Compose Your Mood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0A0B14;
+    --violet: #8B7FFF;
+    --violet-dim: #5A50CC;
+    --rose: #E8837A;
+    --ivory: #F0EBE0;
+    --ivory-dim: #D9D2C4;
+    --fog: #1A1B2E;
+    --mist: #252640;
+    --glass: rgba(139,127,255,0.08);
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--ivory);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4rem 3rem;
+    background: rgba(10,11,20,0.7);
+    backdrop-filter: blur(18px);
+    border-bottom: 0.5px solid rgba(139,127,255,0.12);
+  }
+
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--ivory);
+    letter-spacing: -0.02em;
+  }
+
+  .nav-logo span { color: var(--violet); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--ivory-dim);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--violet); }
+
+  .nav-cta {
+    background: var(--violet);
+    color: var(--ink) !important;
+    padding: 0.5rem 1.25rem !important;
+    border-radius: 2rem !important;
+    font-weight: 500 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    transition: opacity 0.2s !important;
+  }
+
+  .nav-cta:hover { opacity: 0.85 !important; color: var(--ink) !important; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: rgba(139,127,255,0.15);
+    top: -100px; left: -150px;
+  }
+
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: rgba(232,131,122,0.1);
+    bottom: 0; right: -100px;
+    animation-delay: -4s;
+  }
+
+  @keyframes drift {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(30px, 20px) scale(1.05); }
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--ivory);
+    max-width: 16ch;
+    margin: 0 auto 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--violet);
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--ivory-dim);
+    max-width: 44ch;
+    margin: 0 auto 3.5rem;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── WAVEFORM ── */
+  .waveform-wrap {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  #waveCanvas {
+    width: 100%;
+    height: 80px;
+    display: block;
+  }
+
+  /* ── COMPOSER CARD ── */
+  .composer {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--fog);
+    border: 0.5px solid rgba(139,127,255,0.2);
+    border-radius: 20px;
+    padding: 2rem 2rem 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+
+  .composer-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 0.75rem;
+  }
+
+  .mood-input {
+    width: 100%;
+    background: var(--mist);
+    border: 0.5px solid rgba(139,127,255,0.25);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    color: var(--ivory);
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 300;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    min-height: 80px;
+  }
+
+  .mood-input::placeholder { color: rgba(240,235,224,0.3); }
+  .mood-input:focus { border-color: var(--violet); }
+
+  .composer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    gap: 1rem;
+  }
+
+  .mood-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    background: rgba(139,127,255,0.1);
+    border: 0.5px solid rgba(139,127,255,0.2);
+    color: var(--ivory-dim);
+    font-size: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+
+  .tag:hover {
+    background: rgba(139,127,255,0.2);
+    color: var(--ivory);
+    border-color: var(--violet);
+  }
+
+  .compose-btn {
+    background: var(--violet);
+    color: var(--ink);
+    border: none;
+    border-radius: 12px;
+    padding: 0.75rem 1.75rem;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .compose-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .compose-btn:active { transform: translateY(0); }
+  .compose-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── RESULT CARD ── */
+  .result-card {
+    width: 100%;
+    max-width: 640px;
+    margin: 1.5rem auto 0;
+    background: var(--fog);
+    border: 0.5px solid rgba(139,127,255,0.15);
+    border-radius: 20px;
+    padding: 1.75rem 2rem;
+    display: none;
+    animation: fadeUp 0.5s forwards;
+  }
+
+  .result-card.visible { display: block; }
+
+  .result-track-name {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--ivory);
+    margin-bottom: 0.25rem;
+  }
+
+  .result-meta {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--violet);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .result-desc {
+    font-size: 0.95rem;
+    color: var(--ivory-dim);
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+    font-weight: 300;
+  }
+
+  .result-instruments {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .instrument-pill {
+    background: rgba(232,131,122,0.1);
+    border: 0.5px solid rgba(232,131,122,0.25);
+    color: var(--rose);
+    font-size: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 2rem;
+    font-family: var(--mono);
+  }
+
+  .player-bar {
+    background: var(--mist);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .play-btn {
+    width: 36px; height: 36px;
+    background: var(--violet);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+
+  .play-btn:hover { opacity: 0.85; }
+
+  .play-btn svg { width: 14px; height: 14px; fill: var(--ink); margin-left: 2px; }
+
+  .progress-track {
+    flex: 1;
+    height: 3px;
+    background: rgba(139,127,255,0.15);
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--violet);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  .time-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--ivory-dim);
+    white-space: nowrap;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .section {
+    padding: 7rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-align: center;
+    max-width: 18ch;
+    margin: 0 auto 1rem;
+  }
+
+  .section-title em { font-style: italic; color: var(--violet); }
+
+  .section-lead {
+    text-align: center;
+    color: var(--ivory-dim);
+    max-width: 46ch;
+    margin: 0 auto 4rem;
+    font-size: 1rem;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .step-card {
+    background: var(--fog);
+    border: 0.5px solid rgba(139,127,255,0.1);
+    border-radius: 16px;
+    padding: 2rem 1.75rem;
+    transition: border-color 0.3s;
+  }
+
+  .step-card:hover { border-color: rgba(139,127,255,0.3); }
+
+  .step-icon {
+    width: 48px; height: 48px;
+    background: rgba(139,127,255,0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    font-size: 1.4rem;
+  }
+
+  .step-name {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--ivory);
+  }
+
+  .step-desc {
+    font-size: 0.9rem;
+    color: var(--ivory-dim);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ── GENRES ── */
+  .genres-wrap {
+    padding: 4rem 2rem 7rem;
+  }
+
+  .genres-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .genres-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .genre-card {
+    background: var(--fog);
+    border: 0.5px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .genre-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.25s;
+    border-radius: 14px;
+  }
+
+  .genre-card:hover { transform: translateY(-4px); border-color: rgba(139,127,255,0.2); }
+  .genre-card:hover::before { opacity: 1; }
+
+  .genre-emoji { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+  .genre-name {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-style: italic;
+    color: var(--ivory);
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+  .genre-bpm {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--violet);
+    text-transform: uppercase;
+  }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials {
+    padding: 4rem 2rem 7rem;
+    background: var(--fog);
+    border-top: 0.5px solid rgba(139,127,255,0.08);
+    border-bottom: 0.5px solid rgba(139,127,255,0.08);
+  }
+
+  .testimonials-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .testi-card {
+    background: var(--ink);
+    border: 0.5px solid rgba(139,127,255,0.1);
+    border-radius: 16px;
+    padding: 1.75rem;
+  }
+
+  .testi-quote {
+    font-family: var(--serif);
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--ivory);
+    line-height: 1.65;
+    margin-bottom: 1.25rem;
+  }
+
+  .testi-author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .testi-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .testi-name { font-size: 0.85rem; font-weight: 500; color: var(--ivory); }
+  .testi-role { font-size: 0.75rem; color: var(--ivory-dim); }
+
+  /* ── CTA ── */
+  .cta-section {
+    padding: 8rem 2rem;
+    text-align: center;
+  }
+
+  .cta-title {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  .cta-title em { font-style: italic; color: var(--violet); }
+
+  .cta-desc {
+    color: var(--ivory-dim);
+    max-width: 40ch;
+    margin: 0 auto 2.5rem;
+    font-size: 1rem;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    background: var(--violet);
+    color: var(--ink);
+    text-decoration: none;
+    padding: 1rem 2.5rem;
+    border-radius: 2rem;
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .cta-btn:hover { opacity: 0.85; transform: translateY(-2px); }
+
+  .cta-note {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: var(--ivory-dim);
+    opacity: 0.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 3rem;
+    border-top: 0.5px solid rgba(139,127,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-logo {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--ivory-dim);
+  }
+
+  .footer-logo span { color: var(--violet); }
+
+  .footer-copy {
+    font-size: 0.78rem;
+    color: rgba(240,235,224,0.3);
+    font-family: var(--mono);
+  }
+
+  /* ── LOADING ── */
+  .loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .loading-dots span {
+    width: 5px; height: 5px;
+    background: var(--ink);
+    border-radius: 50%;
+    animation: bounce 0.8s infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 680px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .section { padding: 5rem 1.5rem; }
+    .composer { padding: 1.5rem; }
+    footer { padding: 1.5rem; flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Eller<span>re</span></div>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#genres">Genres</a></li>
+    <li><a href="#voices">Stories</a></li>
+    <li><a href="#cta" class="nav-cta">Start composing</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+
+  <p class="hero-eyebrow">AI Mood Composer</p>
+
+  <h1 class="hero-title">
+    Your feeling,<br><em>translated</em><br>into sound
+  </h1>
+
+  <p class="hero-sub">
+    Describe what you're feeling right now. Ellerre composes an original soundtrack — just for this moment.
+  </p>
+
+  <!-- Live waveform -->
+  <div class="waveform-wrap">
+    <canvas id="waveCanvas" height="80"></canvas>
+  </div>
+
+  <!-- Composer Input -->
+  <div class="composer">
+    <p class="composer-label">Describe your mood</p>
+    <textarea
+      class="mood-input"
+      id="moodInput"
+      placeholder="I feel like golden hour light through dusty curtains — warm, slow, and a little nostalgic…"
+      rows="3"
+    ></textarea>
+    <div class="composer-footer">
+      <div class="mood-tags">
+        <button class="tag" onclick="setMood('Melancholic and introspective, like a rainy Sunday afternoon')">melancholic</button>
+        <button class="tag" onclick="setMood('Electric and restless, heart racing before something big')">electric</button>
+        <button class="tag" onclick="setMood('Soft and dreamy, floating between sleep and waking')">dreamy</button>
+        <button class="tag" onclick="setMood('Triumphant, earned peace after a long struggle')">triumphant</button>
+      </div>
+      <button class="compose-btn" id="composeBtn" onclick="compose()">
+        Compose ↗
+      </button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <p class="result-track-name" id="trackName">Untitled</p>
+    <p class="result-meta" id="trackMeta">— — —</p>
+    <p class="result-desc" id="trackDesc"></p>
+    <div class="result-instruments" id="trackInstruments"></div>
+    <div class="player-bar">
+      <button class="play-btn" onclick="togglePlay()" id="playBtn" aria-label="Play">
+        <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>
+      </button>
+      <div class="progress-track" onclick="seek(event)">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="time-label" id="timeLabel">0:00 / 3:24</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <p class="section-eyebrow reveal">The process</p>
+  <h2 class="section-title reveal">Three steps to <em>sound</em></h2>
+  <p class="section-lead reveal">No music theory needed. No instruments. Just language — and Ellerre does the rest.</p>
+
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-icon">🖊</div>
+      <p class="step-name">Describe the feeling</p>
+      <p class="step-desc">Write in plain language. Be literal or be poetic — Ellerre understands both. "I'm angry" and "a thunderstorm inside a library" both work.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-icon">🧠</div>
+      <p class="step-name">AI reads the emotion</p>
+      <p class="step-desc">Our model maps your words to tempo, key, timbre, and tension — the musical dimensions of feeling — in real time.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-icon">🎵</div>
+      <p class="step-name">Receive your track</p>
+      <p class="step-desc">A unique composition surfaces: named, described, and built to soundtrack the exact moment you're in. Save it. Return to it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GENRES -->
+<div class="genres-wrap" id="genres">
+  <div class="genres-inner">
+    <p class="section-eyebrow reveal">What Ellerre knows</p>
+    <h2 class="section-title reveal">Every <em>texture</em> of feeling</h2>
+    <p class="section-lead reveal">From the weightless to the raw — Ellerre composes across the full emotional spectrum.</p>
+
+    <div class="genres-grid">
+      <div class="genre-card reveal">
+        <span class="genre-emoji">🌊</span>
+        <span class="genre-name">Ambient</span>
+        <span class="genre-bpm">60–80 bpm · Minor</span>
+      </div>
+      <div class="genre-card reveal">
+        <span class="genre-emoji">🔥</span>
+        <span class="genre-name">Cinematic</span>
+        <span class="genre-bpm">90–120 bpm · Dynamic</span>
+      </div>
+      <div class="genre-card reveal">
+        <span class="genre-emoji">🌿</span>
+        <span class="genre-name">Lo-fi</span>
+        <span class="genre-bpm">70–85 bpm · Warm</span>
+      </div>
+      <div class="genre-card reveal">
+        <span class="genre-emoji">⚡</span>
+        <span class="genre-name">Electronic</span>
+        <span class="genre-bpm">120–145 bpm · Major</span>
+      </div>
+      <div class="genre-card reveal">
+        <span class="genre-emoji">🎻</span>
+        <span class="genre-name">Orchestral</span>
+        <span class="genre-bpm">Variable · Complex</span>
+      </div>
+      <div class="genre-card reveal">
+        <span class="genre-emoji">🌙</span>
+        <span class="genre-name">Jazz nocturne</span>
+        <span class="genre-bpm">55–75 bpm · Chromatic</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="testimonials" id="voices">
+  <div class="testimonials-inner">
+    <p class="section-eyebrow reveal">What people feel</p>
+    <h2 class="section-title reveal"><em>Real</em> moments,<br>real soundtracks</h2>
+
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <p class="testi-quote">"I typed 'the quiet after crying' and what came back sounded exactly like that. I don't know how. I played it four times in a row."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:rgba(139,127,255,0.15);color:#8B7FFF;">KL</div>
+          <div>
+            <p class="testi-name">Kavya L.</p>
+            <p class="testi-role">Writer, Mumbai</p>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <p class="testi-quote">"I use it every morning. I describe how I woke up feeling and it sets the tone for the whole day. It's become a ritual."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:rgba(232,131,122,0.15);color:#E8837A;">MR</div>
+          <div>
+            <p class="testi-name">Marco R.</p>
+            <p class="testi-role">Designer, Milan</p>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <p class="testi-quote">"Described my feeling as 'running late but no longer caring' and got this gorgeous chaotic jazz thing. It was perfect. Uncannily perfect."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:rgba(30,200,130,0.15);color:#1DC882;">AS</div>
+          <div>
+            <p class="testi-name">Anya S.</p>
+            <p class="testi-role">Filmmaker, Berlin</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <h2 class="cta-title reveal">What does<br><em>right now</em><br>sound like?</h2>
+  <p class="cta-desc reveal">Stop scrolling. Take ten seconds. Tell Ellerre how you feel. Hear what comes back.</p>
+  <a href="#" class="cta-btn reveal" onclick="document.getElementById('moodInput').focus(); return false;">
+    Compose your moment
+  </a>
+  <p class="cta-note reveal">Free to try · No account needed</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Eller<span>re</span></div>
+  <p class="footer-copy">© 2025 Ellerre · Sound for every feeling</p>
+</footer>
+
+<script>
+/* ── WAVEFORM ANIMATION ── */
+const canvas = document.getElementById('waveCanvas');
+const ctx = canvas.getContext('2d');
+let wavePhase = 0;
+let waveAmplitude = 18;
+let targetAmplitude = 18;
+let isPlaying = false;
+let playProgress = 0;
+let playInterval = null;
+let totalDuration = 204;
+
+function resizeCanvas() {
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function drawWave() {
+  const w = canvas.offsetWidth;
+  const h = canvas.offsetHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  waveAmplitude += (targetAmplitude - waveAmplitude) * 0.05;
+
+  const bars = 64;
+  const barW = (w - (bars - 1) * 3) / bars;
+
+  for (let i = 0; i < bars; i++) {
+    const t = i / bars;
+    const wave1 = Math.sin(t * Math.PI * 4 + wavePhase) * waveAmplitude;
+    const wave2 = Math.sin(t * Math.PI * 7 + wavePhase * 1.3) * waveAmplitude * 0.5;
+    const barH = Math.abs(wave1 + wave2) + 4;
+
+    const x = i * (barW + 3);
+    const y = h / 2 - barH / 2;
+
+    const alpha = 0.3 + (barH / (waveAmplitude * 2)) * 0.7;
+    ctx.fillStyle = `rgba(139, 127, 255, ${alpha})`;
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, barH, 2);
+    ctx.fill();
+  }
+
+  wavePhase += 0.04;
+  requestAnimationFrame(drawWave);
+}
+drawWave();
+
+/* ── MOOD HELPERS ── */
+function setMood(text) {
+  document.getElementById('moodInput').value = text;
+  targetAmplitude = 28;
+  setTimeout(() => { targetAmplitude = 18; }, 600);
+}
+
+/* ── COMPOSE ── */
+async function compose() {
+  const mood = document.getElementById('moodInput').value.trim();
+  if (!mood) { document.getElementById('moodInput').focus(); return; }
+
+  const btn = document.getElementById('composeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+  targetAmplitude = 38;
+
+  const resultCard = document.getElementById('resultCard');
+  resultCard.classList.remove('visible');
+
+  try {
+    const response = await fetch('/api/compose', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mood })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error || 'Server error');
+    }
+
+    const track = await response.json();
+
+    document.getElementById('trackName').textContent = track.trackName;
+    document.getElementById('trackMeta').textContent = `${track.genre} · ${track.tempo} · ${track.key} · ${track.duration}`;
+    document.getElementById('trackDesc').textContent = track.description;
+
+    const instrWrap = document.getElementById('trackInstruments');
+    instrWrap.innerHTML = '';
+    (track.instruments || []).forEach(i => {
+      const pill = document.createElement('span');
+      pill.className = 'instrument-pill';
+      pill.textContent = i;
+      instrWrap.appendChild(pill);
+    });
+
+    const parts = track.duration.split(':');
+    totalDuration = parseInt(parts[0]) * 60 + parseInt(parts[1] || 0);
+    document.getElementById('timeLabel').textContent = `0:00 / ${track.duration}`;
+    playProgress = 0;
+    document.getElementById('progressFill').style.width = '0%';
+
+    resultCard.classList.add('visible');
+    targetAmplitude = 32;
+    setTimeout(() => { targetAmplitude = 22; }, 800);
+
+  } catch (e) {
+    alert('Error: ' + (e.message || 'Something went wrong. Try again.'));
+    targetAmplitude = 18;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Compose ↗';
+}
+
+/* ── PLAYER (visual only) ── */
+function togglePlay() {
+  isPlaying = !isPlaying;
+  const btn = document.getElementById('playBtn');
+
+  if (isPlaying) {
+    btn.innerHTML = '<svg viewBox="0 0 16 16" style="fill:var(--ink);width:14px;height:14px"><rect x="3" y="2" width="4" height="12" rx="1"/><rect x="9" y="2" width="4" height="12" rx="1"/></svg>';
+    targetAmplitude = 28;
+    playInterval = setInterval(() => {
+      playProgress += 1 / totalDuration;
+      if (playProgress >= 1) { playProgress = 0; isPlaying = false; clearInterval(playInterval); btn.innerHTML = '<svg viewBox="0 0 16 16" style="fill:var(--ink);width:14px;height:14px;margin-left:2px"><path d="M4 2l10 6-10 6z"/></svg>'; targetAmplitude = 22; }
+      const fill = document.getElementById('progressFill');
+      fill.style.width = (playProgress * 100).toFixed(1) + '%';
+      const elapsed = Math.floor(playProgress * totalDuration);
+      const m = Math.floor(elapsed / 60);
+      const s = elapsed % 60;
+      const totalM = Math.floor(totalDuration / 60);
+      const totalS = totalDuration % 60;
+      document.getElementById('timeLabel').textContent = `${m}:${String(s).padStart(2,'0')} / ${totalM}:${String(totalS).padStart(2,'0')}`;
+    }, 1000);
+  } else {
+    btn.innerHTML = '<svg viewBox="0 0 16 16" style="fill:var(--ink);width:14px;height:14px;margin-left:2px"><path d="M4 2l10 6-10 6z"/></svg>';
+    targetAmplitude = 22;
+    clearInterval(playInterval);
+  }
+}
+
+function seek(e) {
+  const track = e.currentTarget;
+  const rect = track.getBoundingClientRect();
+  playProgress = (e.clientX - rect.left) / rect.width;
+  document.getElementById('progressFill').style.width = (playProgress * 100) + '%';
+}
+
+
+
+/* ── SCROLL REVEAL ── */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); } });
+}, { threshold: 0.15 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ── ENTER to compose ── */
+document.getElementById('moodInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) compose();
+});
+</script>
+  </div>
+</div>
+
+</body>
+</html>
